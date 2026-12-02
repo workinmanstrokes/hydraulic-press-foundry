@@ -14,6 +14,11 @@ the previous build 2.0/10 (F): one press, one furnace, five starter
 materials, one shop sale, and one documented loop — no extra machines,
 modes, factory automation, visuals, or monetization yet.
 
+The locked minimal version of that loop — one press action, one
+crushable item, one smelt, one sale — is `docs/loop-spec.md`. The shop
+sim systems behind it (customers, orders, pricing, inventory, upgrades,
+progression) are specified in `docs/shop-systems.md`.
+
 ## The loop (one page)
 
 ```
@@ -21,10 +26,10 @@ Customer order → Buy scrap → Press it → Melt it → Cast product
     → Sell it → Earn coins → Upgrade press / furnace → Next order
 ```
 
-1. **Customer order** — The Orders tab shows a customer, the product they
-   want, and the payout before any work starts. Accepting an order locks
-   that product in as the goal. Only one active order at a time in the
-   prototype.
+1. **Customer order** — The Orders tab shows a named customer (Mara,
+   Dale, Priya, ...), the product they want, and the payout before any
+   work starts. Accepting an order locks that product in as the goal.
+   Only one active order at a time in the prototype.
 2. **Buy scrap** — The Scrap Market lists scrap by material and cost.
    Tap a material to buy one unit if you can afford it. It goes into
    inventory.
@@ -122,6 +127,7 @@ already gives each cycle a visible payoff, before any art or sound:
 ## Features
 
 - Customer order queue showing the required product and payout before work starts
+- Named customers: every order belongs to a customer (Mara, Dale, Priya, ...) shown on the order and in the sale message
 - Scrap market to buy scrap with coins, with per-material cost shown
 - Hydraulic press that crushes loaded scrap on a timed cycle with visible progress
 - Furnace that melts crushed scrap into molten metal on a timed cycle
@@ -198,6 +204,8 @@ below are priced against the economy in `data/content.csv` — not before.
 - `scripts/workshop.gd` — workshop controller for the order → buy → press → melt → cast → sell loop, plus unlocks and crush/melt feedback
 - `scripts/economy.gd` — costs, sell prices, timers, coins, press/furnace upgrades
 - `data/content.csv` — locked v1 content list (14 materials/products)
+- `docs/loop-spec.md` — locked one-page minimal loop spec (one press action, one crushable item, one smelt, one sale)
+- `docs/shop-systems.md` — shop sim systems spec (customers, orders, pricing, inventory, upgrades, progression)
 - `docs/playtest-log.md` — blank low-end Android playtest recording sheet (load time, frame drops, tap failures, stalls)
 - `export_presets.cfg` — Android export preset for APK testing
 

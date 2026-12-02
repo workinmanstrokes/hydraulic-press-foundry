@@ -10,6 +10,10 @@ extends Control
 ## replay hook — new scrap, new products, and higher payouts to come back
 ## for — on top of the press/furnace upgrade tiers.
 ##
+## Customers: every order belongs to a named customer (see CUSTOMER_NAMES).
+## The order label shows the customer, the product they want, and the
+## payout before any work starts, so the sale is a sale to someone.
+##
 ## Feedback: each finished press/melt cycle flashes its progress bar
 ## bright and fades back, so the crush and the melt read as an event
 ## even in greybox, before any art or sound is added.
@@ -17,10 +21,15 @@ extends Control
 const SAVE_PATH := "user://save.json"
 # Every N completed orders unlocks the next material from the v1 list.
 const UNLOCK_EVERY_ORDERS := 2
+# Named customers for the order queue: one customer per order, cycling
+# in order so the shop feels like it serves people, not a faceless queue.
+const CUSTOMER_NAMES: Array[String] = [
+	"Mara", "Dale", "Priya", "Sam", "Rosa", "Tom", "June", "Omar",
+]
 
 var economy: Economy
 var inventory: Dictionary = {}  # item name -> count
-var active_order: Dictionary = {}  # {product, payout}
+var active_order: Dictionary = {}  # {product, payout, customer}
 var order_index: int = 0
 var orders_completed: int = 0
 var unlocked_materials: Array[String] = []
@@ -121,15 +130,17 @@ func build_market() -> void:
 func next_order() -> void:
 	# Orders cycle through the products of unlocked materials, so the
 	# order queue grows as the player unlocks new scrap. The first five
-	# match the README timeline: iron, copper, aluminum, steel, brass...
+	# match the README timeline: iron, copper, aluminum, steel, brass.
+	# Each order also names a customer, cycling through CUSTOMER_NAMES.
 	var products: Array[String] = []
 	for material in unlocked_materials:
 		products.append(economy.product_for(material))
 	if products.is_empty():
 		products = ["Iron Ingot"]
 	var product: String = products[order_index % products.size()]
+	var customer: String = CUSTOMER_NAMES[order_index % CUSTOMER_NAMES.size()]
 	order_index += 1
-	active_order = {"product": product, "payout": economy.sell_price_for(product)}
+	active_order = {"product": product, "payout": economy.sell_price_for(product), "customer": customer}
 
 
 func add_item(item: String, amount: int) -> void:
@@ -213,10 +224,11 @@ func _on_sell_pressed() -> void:
 		refresh_ui()
 		return
 	var payout := int(active_order["payout"])
+	var customer: String = String(active_order.get("customer", "the customer"))
 	economy.earn(payout)
 	orders_completed += 1
 	var newly := refresh_unlocks()
-	status_text = "Sold %s for %d coins! Order complete." % [product, payout]
+	status_text = "Sold %s to %s for %d coins! Order complete." % [product, customer, payout]
 	if not newly.is_empty():
 		status_text += " New scrap unlocked: %s." % ", ".join(newly)
 		build_market()
@@ -248,7 +260,8 @@ func refresh_ui() -> void:
 	if active_order.is_empty():
 		order_label.text = "No order."
 	else:
-		order_label.text = "Order: 1x %s — pays %d coins" % [active_order["product"], active_order["payout"]]
+		var customer: String = String(active_order.get("customer", "A customer"))
+		order_label.text = "%s wants 1x %s — pays %d coins" % [customer, active_order["product"], active_order["payout"]]
 	status_label.text = status_text
 	press_bar.value = press_progress * 100.0
 	melt_bar.value = melt_progress * 100.0
