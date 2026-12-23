@@ -105,3 +105,12 @@ anchor_right = 1.0
 offset_top = 888.0
 offset_bottom = 940.0
 text = "Welcome! Check the order, then buy scrap."
+
+[node name="StepLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 948.0
+offset_bottom = 1010.0
+autowrap_mode = 2
+text = "Step 1/5: BUY the scrap for the order."
