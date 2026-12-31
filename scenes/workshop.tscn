@@ -17,11 +17,14 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 64.0
 
-[node name="TitleLabel" type="Label" parent="TopBar"]
+[node name="HBoxContainer" type="HBoxContainer" parent="TopBar"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="TopBar/HBoxContainer"]
 layout_mode = 2
 text = "Hydraulic Press & Foundry"
 
-[node name="CoinsLabel" type="Label" parent="TopBar"]
+[node name="CoinsLabel" type="Label" parent="TopBar/HBoxContainer"]
 layout_mode = 2
 text = "Coins: 100"
 
@@ -53,33 +56,36 @@ anchor_right = 1.0
 offset_top = 368.0
 offset_bottom = 760.0
 
-[node name="PressBar" type="ProgressBar" parent="WorkshopPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="WorkshopPanel"]
+layout_mode = 2
+
+[node name="PressBar" type="ProgressBar" parent="WorkshopPanel/VBoxContainer"]
 layout_mode = 2
 max_value = 100.0
 show_percentage = true
 
-[node name="MeltBar" type="ProgressBar" parent="WorkshopPanel"]
+[node name="MeltBar" type="ProgressBar" parent="WorkshopPanel/VBoxContainer"]
 layout_mode = 2
 max_value = 100.0
 show_percentage = true
 
-[node name="InventoryLabel" type="Label" parent="WorkshopPanel"]
+[node name="InventoryLabel" type="Label" parent="WorkshopPanel/VBoxContainer"]
 layout_mode = 2
 text = "Inventory: empty"
 
-[node name="PressButton" type="Button" parent="WorkshopPanel"]
+[node name="PressButton" type="Button" parent="WorkshopPanel/VBoxContainer"]
 layout_mode = 2
 text = "PRESS"
 
-[node name="MeltButton" type="Button" parent="WorkshopPanel"]
+[node name="MeltButton" type="Button" parent="WorkshopPanel/VBoxContainer"]
 layout_mode = 2
 text = "MELT"
 
-[node name="CastButton" type="Button" parent="WorkshopPanel"]
+[node name="CastButton" type="Button" parent="WorkshopPanel/VBoxContainer"]
 layout_mode = 2
 text = "CAST"
 
-[node name="SellButton" type="Button" parent="WorkshopPanel"]
+[node name="SellButton" type="Button" parent="WorkshopPanel/VBoxContainer"]
 layout_mode = 2
 text = "SELL"
 
@@ -90,11 +96,14 @@ anchor_right = 1.0
 offset_top = 768.0
 offset_bottom = 880.0
 
-[node name="PressUpgradeButton" type="Button" parent="UpgradesPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="UpgradesPanel"]
+layout_mode = 2
+
+[node name="PressUpgradeButton" type="Button" parent="UpgradesPanel/VBoxContainer"]
 layout_mode = 2
 text = "Upgrade Press (Lv 1) — 75 coins"
 
-[node name="FurnaceUpgradeButton" type="Button" parent="UpgradesPanel"]
+[node name="FurnaceUpgradeButton" type="Button" parent="UpgradesPanel/VBoxContainer"]
 layout_mode = 2
 text = "Upgrade Furnace (Lv 1) — 100 coins"
 

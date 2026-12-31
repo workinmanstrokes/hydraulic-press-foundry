@@ -56,18 +56,18 @@ var melt_running: bool = false
 var molten_material: String = ""
 var status_text: String = "Welcome! Check the order, then buy scrap."
 
-@onready var coins_label: Label = $TopBar/CoinsLabel
+@onready var coins_label: Label = $TopBar/HBoxContainer/CoinsLabel
 @onready var order_label: Label = $OrdersPanel/OrderLabel
 @onready var status_label: Label = $StatusLabel
 @onready var step_label: Label = $StepLabel
-@onready var press_bar: ProgressBar = $WorkshopPanel/PressBar
-@onready var melt_bar: ProgressBar = $WorkshopPanel/MeltBar
-@onready var inventory_label: Label = $WorkshopPanel/InventoryLabel
+@onready var press_bar: ProgressBar = $WorkshopPanel/VBoxContainer/PressBar
+@onready var melt_bar: ProgressBar = $WorkshopPanel/VBoxContainer/MeltBar
+@onready var inventory_label: Label = $WorkshopPanel/VBoxContainer/InventoryLabel
 @onready var market_list: ItemList = $MarketPanel/MarketList
-@onready var press_button: Button = $WorkshopPanel/PressButton
-@onready var melt_button: Button = $WorkshopPanel/MeltButton
-@onready var cast_button: Button = $WorkshopPanel/CastButton
-@onready var sell_button: Button = $WorkshopPanel/SellButton
+@onready var press_button: Button = $WorkshopPanel/VBoxContainer/PressButton
+@onready var melt_button: Button = $WorkshopPanel/VBoxContainer/MeltButton
+@onready var cast_button: Button = $WorkshopPanel/VBoxContainer/CastButton
+@onready var sell_button: Button = $WorkshopPanel/VBoxContainer/SellButton
 
 
 func _ready() -> void:
@@ -84,8 +84,8 @@ func _ready() -> void:
 	melt_button.pressed.connect(_on_melt_pressed)
 	cast_button.pressed.connect(_on_cast_pressed)
 	sell_button.pressed.connect(_on_sell_pressed)
-	$UpgradesPanel/PressUpgradeButton.pressed.connect(_on_press_upgrade_pressed)
-	$UpgradesPanel/FurnaceUpgradeButton.pressed.connect(_on_furnace_upgrade_pressed)
+	$UpgradesPanel/VBoxContainer/PressUpgradeButton.pressed.connect(_on_press_upgrade_pressed)
+	$UpgradesPanel/VBoxContainer/FurnaceUpgradeButton.pressed.connect(_on_furnace_upgrade_pressed)
 
 
 func _process(delta: float) -> void:
@@ -268,6 +268,7 @@ func _on_press_pressed() -> void:
 			press_progress = 0.0
 			press_running = true
 			status_text = "Pressing %s..." % material
+			save_game()
 			refresh_ui()
 			return
 	status_text = "No scrap in inventory. Buy scrap in the market first."
@@ -285,6 +286,7 @@ func _on_melt_pressed() -> void:
 			melt_progress = 0.0
 			melt_running = true
 			status_text = "Melting crushed %s..." % material
+			save_game()
 			refresh_ui()
 			return
 	status_text = "No crushed scrap. Press scrap first."
@@ -376,8 +378,8 @@ func refresh_ui() -> void:
 	melt_button.disabled = melt_running or molten_material != "" or not any_crushed
 	cast_button.disabled = molten_material == ""
 	sell_button.disabled = active_order.is_empty() or not has_item(String(active_order.get("product", "")))
-	$UpgradesPanel/PressUpgradeButton.text = "Upgrade Press (Lv %d) — %d coins" % [economy.press_level, economy.press_upgrade_cost()]
-	$UpgradesPanel/FurnaceUpgradeButton.text = "Upgrade Furnace (Lv %d) — %d coins" % [economy.furnace_level, economy.furnace_upgrade_cost()]
+	$UpgradesPanel/VBoxContainer/PressUpgradeButton.text = "Upgrade Press (Lv %d) — %d coins" % [economy.press_level, economy.press_upgrade_cost()]
+	$UpgradesPanel/VBoxContainer/FurnaceUpgradeButton.text = "Upgrade Furnace (Lv %d) — %d coins" % [economy.furnace_level, economy.furnace_upgrade_cost()]
 
 
 func save_game() -> void:
@@ -389,6 +391,13 @@ func save_game() -> void:
 		"active_order": active_order,
 		"order_index": order_index,
 		"orders_completed": orders_completed,
+		"press_running": press_running,
+		"press_material": press_material,
+		"press_progress": press_progress,
+		"melt_running": melt_running,
+		"melt_material": melt_material,
+		"melt_progress": melt_progress,
+		"molten_material": molten_material,
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file != null:
@@ -401,13 +410,23 @@ func load_save() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file == null:
 		return
-	var data: Dictionary = JSON.parse_string(file.get_as_text())
-	if data.is_empty():
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not (parsed is Dictionary) or parsed.is_empty():
 		return
+	var data: Dictionary = parsed
 	economy.coins = int(data.get("coins", Economy.START_COINS))
 	economy.press_level = int(data.get("press_level", 1))
 	economy.furnace_level = int(data.get("furnace_level", 1))
-	inventory = data.get("inventory", {})
-	active_order = data.get("active_order", {})
+	var saved_inventory: Variant = data.get("inventory", {})
+	inventory = saved_inventory if saved_inventory is Dictionary else {}
+	var saved_order: Variant = data.get("active_order", {})
+	active_order = saved_order if saved_order is Dictionary else {}
 	order_index = int(data.get("order_index", 0))
 	orders_completed = int(data.get("orders_completed", 0))
+	press_running = bool(data.get("press_running", false))
+	press_material = str(data.get("press_material", ""))
+	press_progress = float(data.get("press_progress", 0.0))
+	melt_running = bool(data.get("melt_running", false))
+	melt_material = str(data.get("melt_material", ""))
+	melt_progress = float(data.get("melt_progress", 0.0))
+	molten_material = str(data.get("molten_material", ""))
