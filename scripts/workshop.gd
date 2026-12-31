@@ -342,7 +342,7 @@ func _on_press_upgrade_pressed() -> void:
 
 func _on_furnace_upgrade_pressed() -> void:
 	if economy.upgrade_furnace():
-		status_text = "Furnace upgraded to level %d. Sell prices up 10%%." % economy.furnace_level
+		status_text = "Furnace upgraded to level %d. Sell prices up 12%%." % economy.furnace_level
 	else:
 		status_text = "Cannot upgrade furnace (cost %d coins)." % economy.furnace_upgrade_cost()
 	save_game()
